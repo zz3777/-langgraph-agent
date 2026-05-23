@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>稿件审校Agent系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <h1>稿件审校Agent系统</h1>
+        <p class="subtitle">基于 LangGraph 的三校三审智能稿件校对平台</p>
+    </header>
+
+    <nav class="tabs">
+        <button class="tab-btn active" data-tab="review">审校</button>
+        <button class="tab-btn" data-tab="retrieve">检索</button>
+        <button class="tab-btn" data-tab="resume">恢复会话</button>
+    </nav>
+
+    <main>
+        <!-- ===================== 审校 Tab ===================== -->
+        <section id="tab-review" class="tab-content active">
+            <div class="panel-row">
+                <div class="panel form-panel">
+                    <h2>稿件输入</h2>
+                    <div class="form-group">
+                        <label for="content">稿件内容</label>
+                        <textarea id="content" rows="12" placeholder="请输入要审校的稿件内容..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="check-level">检查级别</label>
+                            <select id="check-level">
+                                <option value="full">全面 (full)</option>
+                                <option value="quick">快速 (quick)</option>
+                            </select>
+                        </div>
+                        <div class="form-group half">
+                            <label for="max-rounds">最大校次</label>
+                            <select id="max-rounds">
+                                <option value="1">1 校</option>
+                                <option value="2">2 校</option>
+                                <option value="3" selected>3 校（推荐）</option>
+                                <option value="4">4 校</option>
+                                <option value="5">5 校</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="btn-review" class="btn primary" onclick="startReview()">提交审校</button>
+                </div>
+                <div class="panel result-panel">
+                    <h2>审校结果</h2>
+                    <div id="review-status" class="status-bar idle">等待提交...</div>
+                    <div id="review-result" style="display:none;">
+                        <div id="quality-report" class="report-card"></div>
+                        <h3 style="margin-top:20px;">错误列表</h3>
+                        <div class="table-wrap">
+                            <table id="errors-table">
+                                <thead>
+                                    <tr>
+                                        <th>严重级别</th>
+                                        <th>类别</th>
+                                        <th>位置</th>
+                                        <th>原文</th>
+                                        <th>建议修改</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="errors-body"></tbody>
+                            </table>
+                        </div>
+                        <div id="no-errors" class="no-data" style="display:none;">未发现错误</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== 检索 Tab ===================== -->
+        <section id="tab-retrieve" class="tab-content">
+            <div class="panel-row">
+                <div class="panel form-panel">
+                    <h2>资料检索</h2>
+                    <div class="form-group">
+                        <label for="query">查询内容</label>
+                        <textarea id="query" rows="6" placeholder="请输入检索查询..."></textarea>
+                    </div>
+                    <button id="btn-retrieve" class="btn primary" onclick="startRetrieve()">检索</button>
+                </div>
+                <div class="panel result-panel">
+                    <h2>检索结果</h2>
+                    <div id="retrieve-status" class="status-bar idle">等待检索...</div>
+                    <div id="retrieve-result" style="display:none;">
+                        <div class="answer-box" id="retrieve-answer"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== 恢复会话 Tab ===================== -->
+        <section id="tab-resume" class="tab-content">
+            <div class="panel-row">
+                <div class="panel form-panel">
+                    <h2>恢复审校会话</h2>
+                    <div class="form-group">
+                        <label for="thread-id">会话 ID (thread_id)</label>
+                        <input type="text" id="thread-id" placeholder="输入 thread_id...">
+                    </div>
+                    <button id="btn-resume" class="btn primary" onclick="resumeSession()">恢复</button>
+                </div>
+                <div class="panel result-panel">
+                    <h2>会话结果</h2>
+                    <div id="resume-status" class="status-bar idle">等待恢复...</div>
+                    <div id="resume-result" style="display:none;">
+                        <div id="resume-quality-report" class="report-card"></div>
+                        <h3 style="margin-top:20px;">错误列表</h3>
+                        <div class="table-wrap">
+                            <table id="resume-errors-table">
+                                <thead>
+                                    <tr>
+                                        <th>严重级别</th>
+                                        <th>类别</th>
+                                        <th>位置</th>
+                                        <th>原文</th>
+                                        <th>建议修改</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resume-errors-body"></tbody>
+                            </table>
+                        </div>
+                        <div id="resume-no-errors" class="no-data" style="display:none;">未发现错误</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span id="health-indicator" class="health unknown">检查连接中...</span>
+        <span>稿件审校Agent系统 v1.0</span>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
